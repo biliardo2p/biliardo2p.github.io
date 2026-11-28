@@ -213,26 +213,27 @@ function winner(m){
   return null;
 }
 function totals(st){ const t=[0,0]; (st||S).matches.forEach(m=>{ const w=winner(m), p=m.pts||1; if(w==="h") t[0]+=p; if(w==="a") t[1]+=p; }); return t; }
-const relayIdx = m => Math.min(m.h.length-1, Math.floor(Math.max(m.s[0],m.s[1]) / m.step));
+const relayIdx = m => Math.min(m.h.length-1, Math.max(0, Math.floor(Math.max(m.s[0],m.s[1]) / m.step)));
 function setScore(i, side, val){
-  const m = S.matches[i], k = side==="h"?0:1; val = Math.max(0, Math.round(+val||0));
+  const m = S.matches[i], k = side==="h"?0:1; val = Math.round(+val||0);
   if(m.defs){ const e = editSet(m); if(m.ss[e][k]===val) return; snapshot(); m.ss[e][k] = val; deriveSets(m); commit(); return; }
   if(m.s[k]===val) return;
   snapshot();
   if(m.kind==="Staffetta"){
     const a = side==="h" ? m.ph : m.pa; let d = val - m.s[k];
     if(d > 0) a[relayIdx(m)] += d;
-    else for(let f=a.length-1; f>=0 && d<0; f--){ const t = Math.min(a[f], -d); a[f] -= t; d += t; }
+    else { for(let f=a.length-1; f>=0 && d<0; f--){ const t = Math.min(Math.max(a[f], 0), -d); a[f] -= t; d += t; }
+      if(d < 0) a[0] += d; }   /* sotto zero (handicap): il resto va nella prima frazione */
     m.s[k] = a.reduce((x,y)=>x+y,0);
   } else m.s[k] = val;
   commit();
 }
 function setSetScore(i, k, side, val){
-  const m = S.matches[i], j = side==="h"?0:1; val = Math.max(0, Math.round(+val||0));
+  const m = S.matches[i], j = side==="h"?0:1; val = Math.round(+val||0);
   if(m.ss[k][j]===val) return; snapshot(); m.ss[k][j] = val; deriveSets(m); commit();
 }
 function setFrac(i, side, j, val){
-  const m = S.matches[i], a = side==="h" ? m.ph : m.pa; val = Math.max(0, Math.round(+val||0));
+  const m = S.matches[i], a = side==="h" ? m.ph : m.pa; val = Math.round(+val||0);
   if(a[j]===val) return;
   snapshot(); a[j] = val; m.s[side==="h"?0:1] = a.reduce((x,y)=>x+y,0); commit();
 }

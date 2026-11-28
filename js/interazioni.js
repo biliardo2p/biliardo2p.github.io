@@ -33,11 +33,14 @@ function scoreCur(el){
   const [i,sd] = el.dataset.sc.split("."), m = S.matches[i];
   return m.defs ? m.ss[editSet(m)][sd==="h"?0:1] : m.s[sd==="h"?0:1];
 }
+/* punteggi negativi ammessi (handicap): "=-20", oppure "-20" con il pulsante "= Totale"; "Togli" può scendere sotto zero */
 function entryValue(txt, cur, op){
-  const mm = txt.replace(/\s/g,"").match(/^([+=\-−–])?(\d+)$/); if(!mm) return null;
-  if(mm[1]) op = mm[1]==="+" ? "add" : mm[1]==="=" ? "set" : "sub";
+  const t = txt.replace(/\s/g,"").replace(/[−–]/g,"-");
+  let mm = t.match(/^=(-?\d+)$/) || (op==="set" && t.match(/^(-?\d+)$/)); if(mm) return +mm[1];
+  mm = t.match(/^([+-])?(\d+)$/); if(!mm) return null;
+  if(mm[1]) op = mm[1]==="+" ? "add" : "sub";
   const n = +mm[2];
-  return op==="set" ? n : op==="sub" ? Math.max(0, cur - n) : cur + n;
+  return op==="set" ? n : op==="sub" ? cur - n : cur + n;
 }
 const kp = $("#kp");
 function hideKp(){ kp.classList.remove("on"); }
@@ -115,18 +118,18 @@ function drawTrend(){
 }
 function chartHTML(pts, target, m){
   const W = 560, H = 230, L = 40, Rr = 12, T = 12, B = 26, t0 = pts[0].t, t1 = Math.max(pts.at(-1).t, t0 + 60000);
-  const top = Math.max(target||0, ...pts.map(p=>Math.max(p.h,p.a))) || 1;
-  const X = t => (L + (t-t0)/(t1-t0)*(W-L-Rr)).toFixed(1), Y = v => (T + (1 - v/top)*(H-T-B)).toFixed(1);
+  const top = Math.max(target||0, ...pts.map(p=>Math.max(p.h,p.a))) || 1, bot = Math.min(0, ...pts.map(p=>Math.min(p.h,p.a)));   /* bot < 0 con l'handicap */
+  const X = t => (L + (t-t0)/(t1-t0)*(W-L-Rr)).toFixed(1), Y = v => (T + (top - v)/(top - bot)*(H-T-B)).toFixed(1);
   const path = sd => pts.map((p,j)=>(j?"L":"M") + X(p.t) + " " + Y(p[sd])).join(" ");
   const dots = sd => pts.slice(1).map(p=>`<circle cx="${X(p.t)}" cy="${Y(p[sd])}" r="3.2"/>`).join("");
-  const grid = [0, .5, 1].map(f=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(top*f)}" y2="${Y(top*f)}" style="stroke:rgba(150,190,255,.12)"/>`).join("");
+  const grid = [...new Set([bot, 0, top/2, top])].map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:rgba(150,190,255,.12)"/>`).join("");
   const lab = (x, y, t, anc="start") => `<text x="${x}" y="${y}" text-anchor="${anc}" style="fill:var(--mute);font:600 13px var(--fc)">${t}</text>`;
   const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento del punteggio">${grid}
     ${target ? `<line x1="${L}" x2="${W-Rr}" y1="${Y(target)}" y2="${Y(target)}" style="stroke:var(--gold);stroke-dasharray:6 5;opacity:.8"/>` : ""}
     <path d="${path("h")}" style="fill:none;stroke:var(--home);stroke-width:2.6;stroke-linejoin:round"/>
     <path d="${path("a")}" style="fill:none;stroke:var(--away);stroke-width:2.6;stroke-linejoin:round"/>
     <g style="fill:var(--home)">${dots("h")}</g><g style="fill:var(--away)">${dots("a")}</g>
-    ${lab(L-6, +Y(top)+4, Math.round(top), "end")}${lab(L-6, +Y(0)+4, 0, "end")}
+    ${lab(L-6, +Y(top)+4, Math.round(top), "end")}${lab(L-6, +Y(0)+4, 0, "end")}${bot<0 ? lab(L-6, +Y(bot)+4, "−" + Math.abs(bot), "end") : ""}
     ${lab(L, H-6, fmtTime(t0))}${lab(W-Rr, H-6, fmtTime(t1), "end")}</svg>`;
   const dl = d => d ? `<span class="d">${d>0?"+":""}${d}</span>` : `<span class="d"></span>`;
   let rows = "";
