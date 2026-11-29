@@ -25,6 +25,7 @@ $("#rbar").addEventListener("click", e=>{
       S.matches.forEach(m=>{ m.s=[0,0]; if(m.ph){ m.ph=m.ph.map(()=>0); m.pa=m.pa.map(()=>0); } if(m.opts){ m.opt=-1; m.spec=""; m.target=0; } if(m.ss){ m.ss = m.ss.map(()=>[0,0]); m.ch = m.ch.map(()=>-1); } });
       S.inCorso = []; S.stato = "programmata"; if(S.tab) S.tab.res = {}; S = normalize(S); publish({stato:"programmata"}); }
   }
+  else if(r==="end" && S.stato==="finita" && scaduta(S)) setFlash("La data di fine (" + fmtDate(S.fine) + ") è passata: spostala in avanti, sotto il titolo, per riaprire la gara");
   else if(r==="end"){ snapshot(); S.stato = S.stato==="finita" ? "live" : "finita"; S.inCorso = S.stato==="finita" ? [] : S.inCorso;
     publish().then(()=>{ if(S.stato==="finita" && FORMULE[S.formula].singole){ barOpen = true; setFlash("Gara terminata: resta raggiungibile con il suo link. Se non serve conservarla, “🗑 Elimina gara”."); } }); }
   else if(r==="copy"){ const t = $("#puburl").textContent;

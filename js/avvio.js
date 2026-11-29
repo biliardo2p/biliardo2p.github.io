@@ -51,17 +51,27 @@ function openLive(){
   db.ref("indice").once("value").then(snap=>{
     const all = Object.entries(snap.val()||{}).map(([id,m])=>Object.assign({id}, m)).filter(g=>visOf(g)!=="prova");
     const go = g => location.replace("?gara=" + encodeURIComponent(g.id));
-    const live = all.filter(g=>g.stato==="live");
+    const live = all.filter(g=>statoOf(g)==="live");
     if(live.length===1) return go(live[0]);
     if(live.length>1){ INDEX = Object.fromEntries(live.map(g=>[g.id, g])); mode = "list"; render(); return; }
-    const next = all.filter(g=>g.stato==="programmata" && (g.data||"")>=today()).sort((a,b)=>startKey(a).localeCompare(startKey(b)))[0];
+    const next = all.filter(g=>statoOf(g)==="programmata" && (g.data||"")>=today()).sort((a,b)=>startKey(a).localeCompare(startKey(b)))[0];
     if(next) return go(next);
-    const last = all.filter(g=>g.stato==="finita").sort((a,b)=>(b.data||"").localeCompare(a.data||"") || (b.aggiornato||0)-(a.aggiornato||0))[0];
+    const last = all.filter(g=>statoOf(g)==="finita").sort((a,b)=>(b.data||"").localeCompare(a.data||"") || (b.aggiornato||0)-(a.aggiornato||0))[0];
     if(last) return go(last);
     mode = "list"; render(); watchIndex();
   }, ()=>{ mode = "error"; render(); });
 }
-function watchIndex(){ db.ref("indice").on("value", snap=>{ INDEX = snap.val() || {}; render(); }, ()=>{ mode = "error"; render(); }); }
+function watchIndex(){ db.ref("indice").on("value", snap=>{ INDEX = snap.val() || {}; render(); if(mode==="regiahome") chiudiScadute(INDEX); }, ()=>{ mode = "error"; render(); }); }
+/* regia: le gare con la data di fine passata e non ancora terminate vengono segnate "finita" anche nel database
+   (sito e overlay le considerano già terminate; così è coerente anche per chi legge i dati, es. l'app B2P Camera) */
+const chiuse = new Set();
+function chiudiScadute(idx){
+  if(!session) return;
+  const w = {};
+  Object.entries(idx||{}).forEach(([id,g])=>{ if(g && g.stato!=="finita" && scaduta(g) && !chiuse.has(id)){ chiuse.add(id);
+    Object.assign(w, {["gare/"+id+"/stato"]:"finita", ["gare/"+id+"/inCorso"]:null, ["indice/"+id+"/stato"]:"finita"}); } });
+  if(Object.keys(w).length) dbWrite(w).catch(e=>console.warn("Chiusura automatica non riuscita", e && e.code));
+}
 
 /* partenza (in una funzione: le uscite anticipate usano return) */
 (() => {

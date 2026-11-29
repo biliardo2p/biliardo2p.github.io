@@ -223,8 +223,11 @@ app.addEventListener("change", e=>{ const w = e.target.dataset && e.target.datas
   const v = e.target.value;
   if(w==="data" && !/^\d{4}-\d{2}-\d{2}$/.test(v)){ e.target.value = S.data || ""; return; }   /* la data non si può svuotare */
   if(w==="ora" && v && !okOra(v)) return;
+  if(w==="fine" && v && (!okData(v) || v<(S.data||""))){ e.target.value = S.fine || ""; setFlash("La data di fine non può essere prima della data della gara"); return; }
   e.target.blur();   /* altrimenti, con la casella attiva, la pagina non si ridisegna */
-  if((S[w]||"")!==v){ snapshot(); if(v) S[w] = v; else delete S[w]; commit(); }
+  if((S[w]||"")!==v){ snapshot();
+    if(w==="data" && okData(S.fine)) S.fine = addDays(S.fine, dayDiff(S.data, v));   /* la fine si sposta con la data */
+    if(v) S[w] = v; else delete S[w]; commit(); }
 });
 app.addEventListener("change", e=>{ if(e.target.matches && e.target.matches("[data-pgsel]")){ tabPage = e.target.value; e.target.blur(); render(); } });
 app.addEventListener("toggle", e=>{ if(e.target.classList && e.target.classList.contains("dn")) doneOpen = e.target.open; }, true);
@@ -363,6 +366,14 @@ app.addEventListener("click", e=>{
   if(e.target.closest("img[data-logo]")){ $("#logofile").click(); return; }
   if(el && wasFocused!==el){ const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
 });
+/* nuova gara: la data di fine segue la data della gara finché non la si cambia a mano (stessa distanza in giorni) */
+let ngDataPrima = "";
+app.addEventListener("focusin", e=>{ if(e.target.id==="ng-d") ngDataPrima = e.target.value; });
+app.addEventListener("change", e=>{
+  const d = $("#ng-d"), fi = $("#ng-fi"); if(!d || !fi) return;
+  if(e.target.id==="ng-d" && okData(d.value)){ if(okData(fi.value) && okData(ngDataPrima)) fi.value = addDays(fi.value, dayDiff(ngDataPrima, d.value)); ngDataPrima = d.value; fi.min = d.value; }
+  if(e.target.id==="ng-fi" && fi.value && fi.value<d.value) fi.value = d.value;
+});
 /* nuova gara: campi diversi per squadre e tornei */
 app.addEventListener("change", e=>{
   if(e.target.id!=="ng-f") return;
@@ -397,7 +408,7 @@ app.addEventListener("submit", async e=>{
     }
   }
   if(e.target.id==="newgara"){
-    const o = {formula:$("#ng-f").value, data:$("#ng-d").value, ora:okOra($("#ng-ora").value) ? $("#ng-ora").value : "", giornata:$("#ng-g").value.trim(), luogo:$("#ng-l").value.trim(), ospite:$("#ng-o").value.trim(), citta:$("#ng-c").value.trim(), trasferta:$("#ng-cp").value==="trasferta"};
+    const o = {formula:$("#ng-f").value, data:$("#ng-d").value, ora:okOra($("#ng-ora").value) ? $("#ng-ora").value : "", fine:okData($("#ng-fi").value) && $("#ng-fi").value>=$("#ng-d").value ? $("#ng-fi").value : "", giornata:$("#ng-g").value.trim(), luogo:$("#ng-l").value.trim(), ospite:$("#ng-o").value.trim(), citta:$("#ng-c").value.trim(), trasferta:$("#ng-cp").value==="trasferta"};
     const tor = !!FORMULE[o.formula].torneo;
     if(tor){ const rd = readFB(e.target.querySelector(".fb"), true);
       if(rd.errs.length){ $("#ng-msg").textContent = "Partita: " + rd.errs.join(" · "); return; }

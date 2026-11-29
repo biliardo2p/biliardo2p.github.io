@@ -145,7 +145,7 @@ footer{grid-column:1/-1;color:var(--dim);font-size:14px;text-align:center;paddin
 <section id="pubblico">
 <h2><span class="n">2</span>Per chi segue le gare</h2>
 <h3>Elenco delle gare</h3>
-<p>Ogni gara mostra data (e, se è in programma, l'ora di inizio), stato (<b>LIVE</b>, <b>In programma</b>, <b>Finale</b>), competizione, giornata e luogo, e il punteggio delle squadre o il vincitore del torneo. Toccando una gara si apre la sua pagina. In alto a destra, <b>👥 Giocatori</b> porta all'elenco dei giocatori.</p>
+<p>Una gara per riga, dalla più recente, divise per mese. Ogni riga mostra a sinistra giorno e giorno della settimana, poi competizione, giornata e luogo, il punteggio delle squadre (o il vincitore del torneo, o gli incontri conclusi) e, a destra, lo stato: <b>LIVE</b>, <b>In programma</b> (con l'ora di inizio) o <b>Finale</b>. Le gare in diretta sono evidenziate in rosso; per gli eventi su più giorni compare anche la data di fine (“→ 10 dic”). Toccando una riga si apre la gara. In alto a destra, <b>👥 Giocatori</b> porta all'elenco dei giocatori.</p>
 <p>Quando c'è almeno una partita in diretta, in cima all'elenco compare il riquadro rosso <b>LIVE · Partite in corso</b> con il pulsante <span class="btn">Guarda la diretta ›</span>: porta al link fisso <code>?live</code>, cioè alla gara in diretta (o all'elenco delle dirette, se sono più d'una). Vale anche per le gare “solo con il link”, mai per quelle di prova.</p>
 <div class="shs"><figure class="sh tel"><img src="img/manuale/elenco.webp" alt="Elenco delle gare (telefono)" loading="lazy" width="390" height="844"><figcaption>Elenco delle gare (telefono)</figcaption></figure><figure class="sh tel"><img src="img/manuale/gara-telefono.webp" alt="Una gara a squadre in diretta, in trasferta: gli avversari sono a sinistra" loading="lazy" width="390" height="844"><figcaption>Una gara a squadre in diretta, in trasferta: gli avversari sono a sinistra</figcaption></figure></div>
 <h3>Pagina di una gara a squadre</h3>
@@ -173,12 +173,12 @@ footer{grid-column:1/-1;color:var(--dim);font-size:14px;text-align:center;paddin
 <p>La schermata principale della regia contiene:</p>
 <ul>
   <li>il modulo <b>Nuova gara</b>, chiuso all'apertura della pagina (si apre toccando il titolo o il pulsante <span class="btn">+</span>);</li>
-  <li>l'elenco di tutte le gare, ognuna con i pulsanti <span class="btn">⧉ Duplica</span> e <span class="btn">🗑 Elimina</span>;</li>
+  <li>l'elenco di tutte le gare, una per riga come nella pagina pubblica, ognuna con i pulsanti <span class="btn">⧉</span> (Duplica) e <span class="btn">🗑</span> (Elimina) a fine riga;</li>
   <li>in alto, <span class="btn">👥 Giocatori, circoli e squadre</span> per l'anagrafica.</li>
 </ul>
 <figure class="sh tel"><img src="img/manuale/regia-home.webp" alt="Schermata principale della regia: nuova gara ed elenco delle gare" loading="lazy" width="390" height="844"><figcaption>Schermata principale della regia: nuova gara ed elenco delle gare</figcaption></figure>
 <p>Toccando una gara si apre la sua pagina in modalità regia: è la stessa pagina che vede il pubblico, con in più le caselle modificabili e la <b>barra di regia</b> verde in fondo.</p>
-<div class="warn"><b>Elimina</b>Il primo tocco su <span class="btn">🗑 Elimina</span> chiede conferma; un secondo tocco entro 4 secondi cancella definitivamente la gara, la sua cronologia e i contatori. Non si può annullare.</div>
+<div class="warn"><b>Elimina</b>Il primo tocco su <span class="btn">🗑</span> chiede conferma (il pulsante diventa rosso, “Elimina?”); un secondo tocco entro 4 secondi cancella definitivamente la gara, la sua cronologia e i contatori. Non si può annullare.</div>
 </section>
 
 <section id="nuova">
@@ -190,6 +190,7 @@ footer{grid-column:1/-1;color:var(--dim);font-size:14px;text-align:center;paddin
 <tr><th>Campo</th><th>Cosa scrivere</th></tr>
 <tr><td>Data</td><td>Il giorno della gara.</td></tr>
 <tr><td>Ora di inizio</td><td>Facoltativa (c'è anche per tornei e partite singole). Compare sotto il titolo nella pagina della gara e, per le gare in programma, nell'elenco.</td></tr>
+<tr><td>Fine dell'evento</td><td>Proposta uguale alla data (si sposta con lei). <b>Dal giorno dopo</b> la gara risulta terminata da sola (Finale), anche se nessuno ha premuto <span class="btn">Termina gara</span>. Per i tornei su più serate metti l'ultima; lasciandola vuota la gara non si chiude mai da sola. Si cambia anche dopo, nella pagina della gara (casella <b>Fine</b> sotto il titolo, poi PUBBLICA).</td></tr>
 <tr><td>Giornata</td><td>Per esempio “Seconda giornata”.</td></tr>
 <tr><td>La nostra squadra</td><td>Compare solo se il circolo ha più di una squadra: viene proposta quella del campionato scelto (Base o Eccellenza). Sul tabellone va il nome della squadra.</td></tr>
 <tr><td>Campo</td><td><b>In casa</b> (noi a sinistra) oppure <b>In trasferta</b> (avversari a sinistra).</td></tr>
@@ -206,7 +207,7 @@ footer{grid-column:1/-1;color:var(--dim);font-size:14px;text-align:center;paddin
 <h3>Tornei</h3>
 <p>Per i due tipi di torneo si indicano nome del torneo, fase o giornata (facoltativa), gioco (singoli o coppie) e la <b>partita</b>: set secco, 2 su 3 o 3 su 5; per ogni set specialità e punti. L'ultimo set può essere <b>a scelta all'acchito</b>. Per il torneo con batterie e finali si indica anche il numero di batterie. Vedi <a href="#tornei">Tornei</a>.</p>
 <h3>Duplica</h3>
-<p><span class="btn">⧉ Duplica</span> riempie il modulo con i dati di una gara esistente: competizione, <b>giornata successiva</b> (Prima → Seconda, 1ª → 2ª, Giornata 3 → Giornata 4), ora di inizio, campo, luogo, avversario e città; per i tornei nome, gioco, formula e numero di batterie. La data diventa quella di oggi. Punteggi e nomi dei giocatori non vengono copiati. Controlla i campi, in particolare data e campo, e premi <span class="btn g">Crea gara</span>.</p>
+<p><span class="btn">⧉ Duplica</span> riempie il modulo con i dati di una gara esistente: competizione, <b>giornata successiva</b> (Prima → Seconda, 1ª → 2ª, Giornata 3 → Giornata 4), ora di inizio, campo, luogo, avversario e città; la data di fine mantiene la stessa durata della gara di partenza; per i tornei nome, gioco, formula e numero di batterie. La data diventa quella di oggi. Punteggi e nomi dei giocatori non vengono copiati. Controlla i campi, in particolare data e campo, e premi <span class="btn g">Crea gara</span>.</p>
 <h3>Partite singole</h3>
 <p>Per seguire solo uno o pochi incontri di un torneo, anche organizzato da altri, senza compilare il tabellone: scegli <b>Partite singole</b>. Si indicano evento (es. “Gran Premio di Modena”), fase facoltativa, singoli o coppie, la partita e, se vuoi, i nomi del primo incontro: con <span class="btn g">Crea gara</span> sei subito in diretta. Altri incontri si aggiungono dopo con <span class="btn">Incontri…</span>, come nei tornei a incontri liberi. Sito, overlay, numero del biliardo e andamento funzionano come per le altre gare.</p>
 <p>Le partite singole nascono con visibilità <b>Solo con il link</b>. A fine diretta, <span class="btn">Termina gara</span> ricorda che la gara resta raggiungibile con il suo link; se non serve conservarla, <span class="btn">🗑 Elimina gara</span> (nella barra di regia, sotto <span class="btn">⋯</span> su telefono) la cancella con doppia conferma. Eliminandola il link smette di funzionare.</p>
@@ -264,7 +265,7 @@ footer{grid-column:1/-1;color:var(--dim);font-size:14px;text-align:center;paddin
 <tr><th>Comando</th><th>Effetto</th></tr>
 <tr><td><span class="btn g">PUBBLICA</span></td><td>Il pubblico vede la situazione attuale. Alla prima pubblicazione la gara passa da <b>In programma</b> a <b>LIVE</b>.</td></tr>
 <tr><td><span class="btn">Scarta</span></td><td>Torna all'ultima versione pubblicata, buttando le modifiche non pubblicate.</td></tr>
-<tr><td><span class="btn">Termina gara</span></td><td>La gara diventa <b>Finale</b> e viene pubblicata. Lo stesso pulsante diventa <span class="btn">Riapri gara</span>.</td></tr>
+<tr><td><span class="btn">Termina gara</span></td><td>La gara diventa <b>Finale</b> e viene pubblicata. Lo stesso pulsante diventa <span class="btn">Riapri gara</span>. Se la data di fine è passata la gara è già terminata da sola: per riaprirla sposta prima in avanti la data <b>Fine</b> sotto il titolo.</td></tr>
 <tr><td><span class="btn">Rimetti in programma</span></td><td>Solo per una gara LIVE: azzera punteggi e cronologia e la riporta a In programma (per esempio se è partita per errore). Chiede conferma.</td></tr>
 <tr><td><span class="btn">Visibilità: …</span></td><td>Pubblica → Solo con il link → Prova (poi PUBBLICA). Vedi sezione 4.</td></tr>
 <tr><td><span class="btn">Statistiche: …</span></td><td>Include o esclude gli incontri di questa gara dalle statistiche dei giocatori.</td></tr>
@@ -594,6 +595,11 @@ assente
 
 <section id="novita" class="chg">
 <h2><span class="n">15</span>Novità</h2>
+<h3>29 novembre 2026</h3>
+<ul>
+  <li>Elenco delle gare più compatto: <b>una gara per riga</b>, dalla più recente, divise per mese, con lo stato sempre visibile a destra e le gare LIVE evidenziate in rosso. Vale per la pagina pubblica e per la regia (⧉ e 🗑 a fine riga).</li>
+  <li>Nuovo campo <b>Fine dell'evento</b>: dal giorno dopo la gara risulta terminata da sola (sito, link <code>?live</code> e overlay). Quando si apre la regia, le gare scadute vengono segnate come terminate anche nel database.</li>
+</ul>
 <h3>28 novembre 2026</h3>
 <ul>
   <li>Punti: ora si possono impostare <b>punteggi negativi</b>, per i giocatori che partono con un handicap (es. <code>=-20</code>). Il grafico dell'andamento mostra anche la parte sotto zero.</li>

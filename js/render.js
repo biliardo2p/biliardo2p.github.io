@@ -24,6 +24,7 @@ function regiaHomeHTML(idx){
       <label for="ng-f">Competizione</label><select id="ng-f">${opts}</select>
       <label for="ng-d">Data</label><input id="ng-d" type="date" value="${today()}" required>
       <label for="ng-ora">Ora di inizio <span class="opz">(facoltativa)</span></label><input id="ng-ora" type="time" step="300">
+      <label for="ng-fi">Fine dell'evento</label><div class="ngfi"><input id="ng-fi" type="date" value="${today()}" min="${today()}"><span class="hint">Dal giorno dopo la gara risulta terminata da sola. Tornei su più serate: l'ultima. Vuota = mai.</span></div>
       <div class="fs" data-fs="sq"><label for="ng-g">Giornata</label><input id="ng-g" value="Prima giornata">
         <div class="fs" id="ng-nsw"${clubTeams().length<2 ? " hidden" : ""}><label for="ng-ns">La nostra squadra</label><select id="ng-ns">${ngTeamOpts(Object.entries(FORMULE).find(([k,f])=>!f.vecchia)[0], "")}</select></div>
         <label for="ng-cp">Campo</label><select id="ng-cp"><option value="casa">In casa (noi a sinistra)</option><option value="trasferta">In trasferta (avversari a sinistra)</option></select></div>
@@ -53,7 +54,7 @@ let mode = "loading", INDEX = null, lastEmail = "";
 let delArm = {id:"", t:0}, delBusy = "", delMsg = "", delErr = false;
 function delBtnHTML(g){
   const armed = delArm.id===g.id && Date.now()-delArm.t<4000, busy = delBusy===g.id;
-  return `<div class="gact"><button class="gdup" data-dup="${esc(g.id)}" title="Nuova gara con gli stessi dati (giornata successiva)">⧉ Duplica</button><button class="gdel${armed ? " arm" : ""}" data-del="${esc(g.id)}"${busy ? " disabled" : ""} title="Elimina definitivamente la gara">${busy ? "Eliminazione…" : armed ? (g.stato==="live" ? "Conferma: elimina (è LIVE)" : "Conferma: elimina") : "🗑 Elimina"}</button></div>`;
+  return `<div class="gact"><button class="gdup" data-dup="${esc(g.id)}" title="Duplica: nuova gara con gli stessi dati (giornata successiva)" aria-label="Duplica">⧉</button><button class="gdel${armed ? " arm" : ""}" data-del="${esc(g.id)}"${busy ? " disabled" : ""} title="Elimina definitivamente la gara" aria-label="Elimina">${busy ? "…" : armed ? (statoOf(g)==="live" ? "Elimina? (LIVE)" : "Elimina?") : "🗑"}</button></div>`;
 }
 /* ---- regia: duplica una gara (riempie il modulo Nuova gara; punteggi e nomi dei giocatori non si copiano) ---- */
 let dupSrc = null;
@@ -85,7 +86,8 @@ async function dupGara(id){
     const ns = $("#ng-ns"); if(ns && src.home.sq && [...ns.options].some(o=>o.value===src.home.sq)){ ns.value = src.home.sq; ns.dataset.manual = "1"; }
   }
   $("#ng-d").value = today(); $("#ng-ora").value = okOra(src.ora) ? src.ora : "";
-  $("#ng-msg").textContent = `Dati copiati da "${[src.title, src.subtitle].filter(Boolean).join(" · ")}": controlla ${tor ? "fase, data, ora e luogo" : "giornata, data, ora, campo (casa/trasferta), luogo e avversario"}, poi premi Crea gara.`;
+  $("#ng-fi").min = today(); $("#ng-fi").value = addDays(today(), okData(src.fine) && okData(src.data) ? Math.max(0, dayDiff(src.data, src.fine)) : 0);   /* stessa durata della gara di partenza */
+  $("#ng-msg").textContent = `Dati copiati da "${[src.title, src.subtitle].filter(Boolean).join(" · ")}": controlla ${tor ? "fase, data, ora, fine e luogo" : "giornata, data, ora, fine, campo (casa/trasferta), luogo e avversario"}, poi premi Crea gara.`;
   f.classList.add("dupl"); f.scrollIntoView({behavior:"smooth", block:"start"});
   setTimeout(()=>{ const x = tor ? $("#ng-fa") : $("#ng-g"); if(x){ x.focus(); x.select && x.select(); } }, 350);
 }

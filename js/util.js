@@ -18,6 +18,13 @@ const okOra = o => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(o||""));
 const fmtOra = o => okOra(o) ? "ore " + String(o).replace(/^0(?=\d:)/, "") : "";
 const startKey = g => (g.data||"") + " " + (okOra(g.ora) ? g.ora : "99:99");
 const today = () => new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"});
+/* data di fine dell'evento (st.fine = "AAAA-MM-GG", facoltativa, compresa): dal giorno dopo la gara vale come terminata,
+   senza bisogno di "Termina gara". statoOf vale per le gare e per le voci dell'indice. */
+const okData = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d||""));
+const scaduta = g => !!(g && okData(g.fine) && today() > g.fine);
+const statoOf = g => !g ? "" : g.stato!=="finita" && scaduta(g) ? "finita" : g.stato;
+const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dayDiff = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5);
 /* visibilità di una gara (o della sua voce nell'indice): "pub" = nell'elenco pubblico, "link" = solo con il link, "prova" = solo in regia.
    Le gare create con la vecchia spunta "prova" valgono come "prova". */
 const visOf = g => !g ? "pub" : g.vis==="link" || g.vis==="prova" ? g.vis : g.prova ? "prova" : "pub";
@@ -28,9 +35,11 @@ const arr = v => Array.isArray(v) ? v : (v && typeof v==="object" ? Object.keys(
 function normalize(st){
   if(!st || typeof st!=="object") return null;
   if(!okOra(st.ora)) delete st.ora;   /* ora di inizio facoltativa: vuota = assente */
+  if(!okData(st.fine)) delete st.fine;   /* data di fine facoltativa */
   const f = FORMULE[st.formula] || FORMULE.base;
   st.home = Object.assign({name:"",city:""}, st.home); st.away = Object.assign({name:"",city:"",badge:""}, st.away);
   st.inCorso = arr(st.inCorso).map(Number);
+  if(st.stato!=="finita" && scaduta(st)){ st.stato = "finita"; st.inCorso = []; }   /* data di fine passata: terminata da sola */
   if(f.torneo){
     st.gioco = st.gioco==="Coppia" ? "Coppia" : "Singolo";
     if(!st.formato && st.spec && st.target) st.formato = st.spec + " a " + st.target;   /* tornei creati prima dei set */
@@ -80,12 +89,12 @@ function normalize(st){
 }
 function newState(o){
   const f = FORMULE[o.formula];
-  if(f.torneo) return normalize(Object.assign({v:1, formula:o.formula, rev:0, updatedAt:0, stato:"programmata", data:o.data, ora:o.ora,
+  if(f.torneo) return normalize(Object.assign({v:1, formula:o.formula, rev:0, updatedAt:0, stato:"programmata", data:o.data, ora:o.ora, fine:o.fine,
     title:o.titolo, subtitle:[o.fase, o.luogo].filter(Boolean).join(" · "), gioco:o.gioco, formule:o.formule, formato:"",
     home:clone(CLUB), away:{name:"",city:"",badge:""}, inCorso:[], matches:[], nextId:1},
     f.tab ? {tab:{bat:Array.from({length:o.nbat||1}, (_,i)=>({nome:"Batteria " + (i+1), p:Array(8).fill("")})), fin:finDefault(o.nbat||1), res:{}}} : {}));
   const away = {name:o.ospite, city:o.citta, badge:(o.ospite||"?").trim().charAt(0).toUpperCase()};
-  return normalize({v:1, formula:o.formula, rev:0, updatedAt:0, stato:"programmata", data:o.data, ora:o.ora,
+  return normalize({v:1, formula:o.formula, rev:0, updatedAt:0, stato:"programmata", data:o.data, ora:o.ora, fine:o.fine,
     title:f.nome, subtitle:[o.giornata, o.luogo].filter(Boolean).join(" · "), trasferta:!!o.trasferta,
     home:clone(CLUB), away, inCorso:[], matches:clone(f.matches)});
 }

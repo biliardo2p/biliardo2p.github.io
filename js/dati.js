@@ -63,11 +63,11 @@ async function dbWrite(obj){
 }
 function metaOf(st){
   if(isTorneo(st)){ const c = champion(st);
-    return {titolo:st.title, sottotitolo:st.subtitle||"", data:st.data||"", ora:okOra(st.ora) ? st.ora : "", formula:st.formula, stato:st.stato, tipo:"torneo",
+    return {titolo:st.title, sottotitolo:st.subtitle||"", data:st.data||"", ora:okOra(st.ora) ? st.ora : "", fine:okData(st.fine) ? st.fine : "", formula:st.formula, stato:statoOf(st), tipo:"torneo",
       fatti:isTab(st) ? [...buildTab(st).nodes.values()].filter(n=>n.w && n.w.how!=="abs").length : st.matches.filter(m=>winner(m)).length,
       totale:isTab(st) ? [...buildTab(st).nodes.values()].filter(n=>!(n.w && n.w.how==="abs")).length : st.matches.length, vincitore:c ? c.n : "", vis:visOf(st), prova:visOf(st)==="prova", aggiornato:st.updatedAt||0}; }
   const t = totals(st);
-  return {titolo:st.title, sottotitolo:st.subtitle||"", data:st.data||"", ora:okOra(st.ora) ? st.ora : "", formula:st.formula, stato:st.stato,
+  return {titolo:st.title, sottotitolo:st.subtitle||"", data:st.data||"", ora:okOra(st.ora) ? st.ora : "", fine:okData(st.fine) ? st.fine : "", formula:st.formula, stato:statoOf(st),
     casa:st.home.name, ospite:st.away.name, punti:t, trasferta:!!st.trasferta, vis:visOf(st), prova:visOf(st)==="prova", aggiornato:st.updatedAt||0};
 }
 /* cronologia: a ogni PUBBLICA, in storia/<gara>/r<rev>, i punteggi degli incontri cambiati; azzerando tutto si cancella */
@@ -86,6 +86,7 @@ async function publish(extra){
   await new Promise(r=>setTimeout(r, 40));
   const next = Object.assign(clone(S), extra||{}, {rev:(PUB?PUB.rev||0:0)+1, updatedAt:Date.now()});
   if(next.stato==="programmata" && !(extra && extra.stato==="programmata")) next.stato = "live";
+  if(next.stato!=="finita" && scaduta(next)){ next.stato = "finita"; next.inCorso = []; }   /* data di fine già passata */
   busy = true; flash = "Pubblicazione in corso…"; renderBar();
   try{
     const w = {["gare/"+GARA]: next, ["indice/"+GARA]: metaOf(next)}, hw = storiaWrite(next);

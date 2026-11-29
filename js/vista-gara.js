@@ -143,9 +143,9 @@ function goCard(i){
 }
 /* data e ora di inizio sotto il titolo; in regia si correggono qui (valgono dopo PUBBLICA) */
 function whenHTML(){
-  if(editor) return `<div class="when ed"><label>Data <input type="date" data-gw="data" value="${esc(S.data||"")}" required></label><label>Ora di inizio <input type="time" step="300" data-gw="ora" value="${esc(okOra(S.ora) ? S.ora : "")}"></label></div>`;
+  if(editor) return `<div class="when ed"><label>Data <input type="date" data-gw="data" value="${esc(S.data||"")}" required></label><label>Ora di inizio <input type="time" step="300" data-gw="ora" value="${esc(okOra(S.ora) ? S.ora : "")}"></label><label title="Dal giorno dopo la gara risulta terminata da sola. Vuota = nessuna chiusura automatica">Fine <input type="date" data-gw="fine" min="${esc(S.data||"")}" value="${esc(okData(S.fine) ? S.fine : "")}"></label></div>`;
   if(!S.data) return "";
-  const t = [fmtDateLong(S.data), fmtOra(S.ora)].filter(Boolean).join(" · ");
+  const t = [fmtDateLong(S.data), fmtOra(S.ora)].filter(Boolean).join(" · ") + (okData(S.fine) && S.fine>S.data ? " → " + fmtDateLong(S.fine) : "");
   return `<div class="when${S.stato==="programmata" ? " prog" : ""}">${S.stato==="programmata" ? (okOra(S.ora) ? "Inizio: " : "In programma ") : ""}${esc(S.stato==="programmata" ? t : t.charAt(0).toUpperCase() + t.slice(1))}</div>`;
 }
 function boardHTML(){
