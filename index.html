@@ -17,12 +17,12 @@
 <meta name="apple-mobile-web-app-title" content="Live 2P">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Oswald:wght@600;700&display=swap">
-<link rel="stylesheet" href="css/base.css?v=2026112901">
-<link rel="stylesheet" href="css/elenco-regia.css?v=2026112901">
-<link rel="stylesheet" href="css/torneo.css?v=2026112901">
-<link rel="stylesheet" href="css/set-andamento.css?v=2026112901">
-<link rel="stylesheet" href="css/anagrafica.css?v=2026112901">
-<link rel="stylesheet" href="css/overlay.css?v=2026112901">
+<link rel="stylesheet" href="css/base.css?v=2026113001">
+<link rel="stylesheet" href="css/elenco-regia.css?v=2026113001">
+<link rel="stylesheet" href="css/torneo.css?v=2026113001">
+<link rel="stylesheet" href="css/set-andamento.css?v=2026113001">
+<link rel="stylesheet" href="css/anagrafica.css?v=2026113001">
+<link rel="stylesheet" href="css/overlay.css?v=2026113001">
 </head>
 <body>
 <div id="app"></div>
@@ -51,12 +51,16 @@
   <p class="hint">Una riga <code># nome della batteria</code> (con giorno e ora, se vuoi), poi gli 8 iscritti nell'ordine del sorteggio:
     1° contro 2°, 3° contro 4°, 5° contro 6°, 7° contro 8°. Coppie: <code>Galli / Tamburini</code>.
     Avversario non presente: <code>assente</code> (l'altro passa il turno). <code>?</code> o riga mancante = ancora da definire.</p>
+  <label class="tbnf"><input id="tb-nf" type="checkbox"> Senza finali: premi ai vincitori delle batterie (gironi)</label>
+  <p class="hint" id="tb-nfh" hidden>Il torneo finisce con le batterie: il vincitore di ogni batteria compare nel riquadro 🏆 della pagina. Togliendo la spunta le finali tornano con l'ordine proposto.</p>
+  <div id="tb-fin">
   <h4>Finali</h4>
   <textarea id="tb-y" spellcheck="false"></textarea>
   <button class="addf" data-t="regen">Rigenera l'ordine proposto</button>
   <p class="hint"><code>B3</code> = vincitore della 3ª batteria, <code>A1</code> = vincitore della 1ª partita dell'acqua.
     Sotto <code># Partite dell'acqua</code> (se servono) e <code># Tabellone finale</code> un incontro per riga, nell'ordine del sorteggio;
     i turni successivi si formano da soli. Con 12 batterie: 4 partite dell'acqua (8 giocatori) e 4 vincitori di batteria già nei quarti.</p>
+  </div>
   <p class="err" id="tb-m"></p>
   <div class="btns"><button class="ghost" data-t="no">Annulla</button><button data-t="ok">Applica</button></div>
 </div></div>
@@ -69,22 +73,22 @@
 <div id="sug" hidden role="listbox" aria-label="Giocatori"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="js/config.js?v=2026112901"></script>
-<script src="js/formule.js?v=2026112901"></script>
-<script src="js/util.js?v=2026112901"></script>
-<script src="js/gara.js?v=2026112901"></script>
-<script src="js/dati.js?v=2026112901"></script>
-<script src="js/vista-gara.js?v=2026112901"></script>
-<script src="js/vista-elenco.js?v=2026112901"></script>
-<script src="js/render.js?v=2026112901"></script>
-<script src="js/interazioni.js?v=2026112901"></script>
-<script src="js/anagrafica.js?v=2026112901"></script>
-<script src="js/nomi.js?v=2026112901"></script>
-<script src="js/controllo-nomi.js?v=2026112901"></script>
-<script src="js/giocatori.js?v=2026112901"></script>
-<script src="js/overlay.js?v=2026112901"></script>
-<script src="js/regia-barra.js?v=2026112901"></script>
-<script src="js/avvio.js?v=2026112901"></script>
+<script src="js/config.js?v=2026113001"></script>
+<script src="js/formule.js?v=2026113001"></script>
+<script src="js/util.js?v=2026113001"></script>
+<script src="js/gara.js?v=2026113001"></script>
+<script src="js/dati.js?v=2026113001"></script>
+<script src="js/vista-gara.js?v=2026113001"></script>
+<script src="js/vista-elenco.js?v=2026113001"></script>
+<script src="js/render.js?v=2026113001"></script>
+<script src="js/interazioni.js?v=2026113001"></script>
+<script src="js/anagrafica.js?v=2026113001"></script>
+<script src="js/nomi.js?v=2026113001"></script>
+<script src="js/controllo-nomi.js?v=2026113001"></script>
+<script src="js/giocatori.js?v=2026113001"></script>
+<script src="js/overlay.js?v=2026113001"></script>
+<script src="js/regia-barra.js?v=2026113001"></script>
+<script src="js/avvio.js?v=2026113001"></script>
 
 </body>
 </html>

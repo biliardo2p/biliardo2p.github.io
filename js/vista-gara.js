@@ -118,7 +118,7 @@ function tabPagesHTML(TB){
   const pairs = ids => ids.length===1 ? `<div class="bpair one">${nodeHTML(TB, ids[0])}</div>`
     : ids.reduce((o, id, k)=>k%2 ? o : o + `<div class="bpair">${nodeHTML(TB, id)}${nodeHTML(TB, ids[k+1])}</div>`, "");
   const lw = (TB.nodes.get(pg.last) || {}).w;
-  const endLab = pg.key==="fin" ? (S.gioco==="Coppia" ? "Vincitori" : "Vincitore") : "Alle finali";
+  const endLab = pg.key==="fin" || TB.nofin ? (S.gioco==="Coppia" ? "Vincitori" : "Vincitore") : "Alle finali";
   html += `<div class="bkwrap"><div class="bk" style="grid-template-columns:repeat(${pg.rounds.length+1},minmax(150px,1fr))">` +
     pg.rounds.map(x=>`<div class="bcol"><div class="bh">${esc(x.label)}</div><div class="bbody">${pairs(x.ids)}</div></div>`).join("") +
     `<div class="bcol"><div class="bh">${endLab}</div><div class="bbody"><div class="bpair one"><div class="bwin${lw && !lw.abs ? "" : " vuoto"}">${lw && !lw.abs ? esc(lw.name) : "—"}</div></div></div></div></div></div>`;
@@ -127,13 +127,19 @@ function tabPagesHTML(TB){
 function tabBoardHTML(){
   const TB = buildTab(S);
   let html = TB.champ ? `<section class="champ"><span class="k">🏆 ${S.gioco==="Coppia" ? "Vincitori" : "Vincitore"}</span><span class="n">${esc(fullNames(TB.champ))}</span></section>` : "";
+  if(TB.nofin && TB.champs.length){   /* senza finali: un vincitore per batteria (girone); le altre righe restano "in corso" finché non si conoscono */
+    const byKey = Object.fromEntries(TB.champs.map(c=>[c.key, c])), bats = TB.pages.filter(p=>p.key!=="fin");
+    html += `<section class="champ multi"><span class="k">🏆 ${bats.length>1 ? "Vincitori" : S.gioco==="Coppia" ? "Vincitori" : "Vincitore"}</span>` +
+      bats.map(p=>{ const c = byKey[p.key];
+        return `<div class="cw${c ? "" : " vuoto"}"${bats.length>1 ? "" : " data-solo"}>${bats.length>1 ? `<span class="cb">${esc(p.title)}</span>` : ""}<span class="n">${c ? esc(fullNames(c.name)) : "in corso"}</span></div>`; }).join("") + `</section>`;
+  }
   html += `<div class="upd">${updText()}</div>`;
   const card = i => `<div class="mlab">${esc(S.matches[i].turno)}</div>` + matchHTML(S.matches[i], i);
   const ids = S.matches.map((_,i)=>i), open = ids.filter(i=>!winner(S.matches[i])), done = ids.filter(i=>winner(S.matches[i]));
   if(open.length) html += `<h2 class="turno">In diretta</h2>` + open.map(card).join("");
   if(done.length) html += `<details class="dn"${doneOpen ? " open" : ""}><summary>Incontri seguiti e conclusi (${done.length})</summary>${done.map(card).join("")}</details>`;
   html += `<h2 class="turno">Tabellone</h2>` + tabPagesHTML(TB);
-  if(editor) html += `<p class="hint" style="text-align:center">Tocca un incontro del tabellone per segnare il vincitore o seguirlo in diretta.</p><button class="incbtn" data-tbe>✎ Batterie e finali</button>`;
+  if(editor) html += `<p class="hint" style="text-align:center">Tocca un incontro del tabellone per segnare il vincitore o seguirlo in diretta.</p><button class="incbtn" data-tbe>✎ ${TB.nofin ? "Batterie (senza finali)" : "Batterie e finali"}</button>`;
   return html;
 }
 function goCard(i){

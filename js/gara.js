@@ -31,7 +31,8 @@ function normTab(st){
   st.tab = {bat:arr(T.bat).filter(Boolean).map((b,i)=>({nome:String(b.nome||"Batteria " + (i+1)), p:Array.from({length:8}, (_,j)=>String(arr(b.p)[j]||""))})),
     fin:{acqua:arr(F.acqua).map(x=>arr(x).map(String)), main:arr(F.main).map(x=>arr(x).map(String))}, res:{}};
   if(!st.tab.bat.length) st.tab.bat = [{nome:"Batteria 1", p:Array(8).fill("")}];
-  if(st.tab.bat.length>1 && !st.tab.fin.main.length) st.tab.fin = finDefault(st.tab.bat.length);
+  if(T.nofin){ st.tab.nofin = true; st.tab.fin = {acqua:[], main:[]}; }   /* senza finali (dal 30/11/2026): premi ai vincitori delle batterie / gironi */
+  else if(st.tab.bat.length>1 && !st.tab.fin.main.length) st.tab.fin = finDefault(st.tab.bat.length);
   Object.entries(T.res||{}).forEach(([k,v])=>{ if(v && (v.w==="h" || v.w==="a" || v.txt)) st.tab.res[k] = {w:v.w==="h"||v.w==="a" ? v.w : "", txt:String(v.txt||"")}; });
 }
 /* nodi del tabellone (id senza punti, per Firebase): b<batteria>_<turno>_<k>, a_<k> (acqua), f_<turno>_<k> (finali) */
@@ -48,7 +49,7 @@ function buildTab(st){
     pages.push(pg);
   });
   const nb = T.bat.length;
-  if(nb>1 && T.fin.main.length){
+  if(nb>1 && !T.nofin && T.fin.main.length){
     const ref = x => { const mm = /^([AB])(\d+)$/i.exec(String(x||"").trim()); if(!mm) return {p:""};
       const j = +mm[2]; return mm[1].toUpperCase()==="B" ? {n:`b${j-1}_2_0`, lab:"Vinc. " + (T.bat[j-1] ? (T.bat[j-1].nome.split("·")[0].trim() || T.bat[j-1].nome) : "batteria " + j)} : {n:`a_${j-1}`, lab:"Vinc. acqua " + j}; };
     const pg = {key:"fin", title:"Finali", full:"Finali", rounds:[], acqua:[]};
@@ -76,9 +77,11 @@ function buildTab(st){
     memo.set(id, o); nd.w = o; return o;
   }
   nodes.forEach((nd,id)=>{ sides(id); win(id); });
-  const lastId = nb===1 ? "b0_2_0" : (pages.find(p=>p.key==="fin") || {}).last;
+  const lastId = T.nofin ? "" : nb===1 ? "b0_2_0" : (pages.find(p=>p.key==="fin") || {}).last;
   const lw = lastId && nodes.get(lastId) && nodes.get(lastId).w;
-  return {nodes, pages, live, champ: lw && !lw.abs ? lw.name : ""};
+  /* senza finali: un vincitore per batteria (girone), man mano che si conoscono */
+  const champs = T.nofin ? pages.filter(p=>p.key!=="fin").map(p=>{ const w = (nodes.get(p.last) || {}).w; return w && !w.abs ? {key:p.key, title:p.title, name:w.name} : null; }).filter(Boolean) : [];
+  return {nodes, pages, live, champ: lw && !lw.abs ? lw.name : "", champs, nofin:!!T.nofin};
 }
 /* vincitore: l'ultimo incontro di un turno "Finale" (anche "Batteria · Finale": allora è il vincitore della batteria).
    Non valgono "Quarti di finale", "Ottavi di finale" ecc. Il nome si mostra per esteso ("Mario Manduzio") se il giocatore è nell'anagrafica. */
@@ -86,7 +89,11 @@ const isFinale = t => { t = String(t||"").trim(); return /(^|[\s·\-–])finale$
 const fullNames = t => String(t||"").split(" / ").map(n=>{ const k = typeof resolveName==="function" ? resolveName(n, "", stagione(S && S.data)) : "", p = k && ANAG && ANAG[k];
   return p ? [p.nome, p.cognome].filter(Boolean).join(" ") : n; }).join(" / ");
 function champion(st=S){
-  if(isTab(st)){ const c = buildTab(st).champ; return c ? {n:fullNames(c), coppia:st.gioco==="Coppia", label:st.gioco==="Coppia" ? "Vincitori" : "Vincitore"} : null; }
+  if(isTab(st)){ const TB = buildTab(st);
+    if(TB.nofin){   /* senza finali: solo quando tutte le batterie hanno il vincitore; nomi separati da " · " */
+      if(!TB.champs.length || TB.champs.length<st.tab.bat.length) return null;
+      return {n:TB.champs.map(c=>fullNames(c.name)).join(" · "), coppia:st.gioco==="Coppia", multi:true, label:"Vincitori"}; }
+    const c = TB.champ; return c ? {n:fullNames(c), coppia:st.gioco==="Coppia", label:st.gioco==="Coppia" ? "Vincitori" : "Vincitore"} : null; }
   const fin = st.matches.filter(m=>isFinale(m.turno)).pop(); if(!fin) return null;
   const w = winner(fin); if(!w) return null;
   const pre = (fin.turno||"").trim().replace(/[\s·\-–]*finale$/i, "").trim(), cp = fin.kind==="Coppia";

@@ -215,7 +215,7 @@ function ovTree(TB, pg){
   });
   /* colonna finale: chi passa alle finali, oppure il vincitore */
   const lw = (TB.nodes.get(pg.last) || {}).w, ok = lw && !lw.abs, qx = OX1 - qw, qh = two ? 84 : 58;
-  const fin = pg.key==="fin" || TB.pages.length===1, lab = fin ? (two ? "Vincitori" : "Vincitore") : "Alle finali";
+  const fin = pg.key==="fin" || TB.pages.length===1 || TB.nofin, lab = fin ? (two ? "Vincitori" : "Vincitore") : "Alle finali";
   labels += `<div class="cl fin" style="left:${qx}px;width:${qw}px;top:${OGT - 26}px">${lab}</div>`;
   paths += ovElbow(x - gap, ys[0], qx, ys[0], ok);
   cards += `<div class="card q${ok ? " ok" : ""}${two ? " two" : ""}" style="left:${qx}px;top:${Math.round(ys[0] - qh/2)}px;width:${qw}px;height:${qh}px"><div class="sd${ok ? " w" : " tbd"}"><div class="nm"><span class="n">${ok ? ovNamesTxt(lw.name) : "—"}</span></div></div></div>`;

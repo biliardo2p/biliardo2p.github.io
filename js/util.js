@@ -92,7 +92,8 @@ function newState(o){
   if(f.torneo) return normalize(Object.assign({v:1, formula:o.formula, rev:0, updatedAt:0, stato:"programmata", data:o.data, ora:o.ora, fine:o.fine,
     title:o.titolo, subtitle:[o.fase, o.luogo].filter(Boolean).join(" · "), gioco:o.gioco, formule:o.formule, formato:"",
     home:clone(CLUB), away:{name:"",city:"",badge:""}, inCorso:[], matches:[], nextId:1},
-    f.tab ? {tab:{bat:Array.from({length:o.nbat||1}, (_,i)=>({nome:"Batteria " + (i+1), p:Array(8).fill("")})), fin:finDefault(o.nbat||1), res:{}}} : {}));
+    f.tab ? {tab:Object.assign({bat:Array.from({length:o.nbat||1}, (_,i)=>({nome:o.nofin ? "Girone " + (i<26 ? String.fromCharCode(65+i) : i+1) : "Batteria " + (i+1), p:Array(8).fill("")})),
+      fin:o.nofin ? {acqua:[], main:[]} : finDefault(o.nbat||1), res:{}}, o.nofin ? {nofin:true} : {})} : {}));
   const away = {name:o.ospite, city:o.citta, badge:(o.ospite||"?").trim().charAt(0).toUpperCase()};
   return normalize({v:1, formula:o.formula, rev:0, updatedAt:0, stato:"programmata", data:o.data, ora:o.ora, fine:o.fine,
     title:f.nome, subtitle:[o.giornata, o.luogo].filter(Boolean).join(" · "), trasferta:!!o.trasferta,

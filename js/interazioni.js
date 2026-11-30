@@ -309,11 +309,18 @@ function parseFin(txt, nb){
   if(!m) errs.push("Finali: il tabellone finale è vuoto"); else if(m & (m-1)) errs.push(`Il tabellone finale ha ${m} incontri: devono essere 1, 2, 4, 8 o 16`);
   return {F, errs};
 }
+let tbNfArm = false;   /* "senza finali" con risultati già nelle finali: il secondo Applica conferma */
 function openTbe(){
   $("#tb-g").value = S.gioco; tbForms = clone(S.formule); paintTbForms();
-  $("#tb-x").value = serialBat(S.tab); $("#tb-y").value = S.tab.bat.length>1 ? serialFin(S.tab.fin) : "";
-  $("#tb-m").textContent = ""; $("#tbm").hidden = false;
+  $("#tb-x").value = serialBat(S.tab); $("#tb-y").value = S.tab.bat.length>1 && !S.tab.nofin ? serialFin(S.tab.fin) : "";
+  $("#tb-nf").checked = !!S.tab.nofin; tbNfPaint();
+  $("#tb-m").textContent = ""; tbNfArm = false; $("#tbm").hidden = false;
 }
+/* senza finali: nasconde la parte delle finali; togliendo la spunta le finali ripartono dall'ordine proposto */
+function tbNfPaint(){ const nf = $("#tb-nf").checked; $("#tb-fin").hidden = nf; $("#tb-nfh").hidden = !nf;
+  if(!nf && !$("#tb-y").value.trim()){ const nb = parseBat($("#tb-x").value).out.length; if(nb>1) $("#tb-y").value = serialFin(finDefault(nb)); } }
+$("#tb-nf").addEventListener("change", ()=>{ tbNfArm = false; $("#tb-m").textContent = ""; tbNfPaint(); });
+const isFinNode = id => /^[af]_/.test(String(id||""));
 function paintTbForms(){ $("#tb-fs").innerHTML = tbForms.map((f,i)=>fbHTML(f, i, true)).join(""); }
 const readTbForms = strict => [...$("#tb-fs").querySelectorAll(".fb")].map(fb=>readFB(fb, strict));
 function applyTbe(){
@@ -322,14 +329,23 @@ function applyTbe(){
   const forms = rf.map((x,i)=>normFormula(x.f, i));
   if(new Set(forms.map(f=>f.nome.toLowerCase())).size < forms.length) errs.push("due formule hanno lo stesso nome");
   const pb = parseBat($("#tb-x").value); errs.push(...pb.errs);
-  const nb = pb.out.length; let pf = parseFin($("#tb-y").value, nb), note = "";
-  if(pf.errs.length && nb!==S.tab.bat.length){ pf = {F:finDefault(nb), errs:[]}; note = " Le finali sono state rigenerate con l'ordine proposto: controllale col sorteggio."; }
+  const nb = pb.out.length, nf = $("#tb-nf").checked; let note = "";
+  let pf = nf ? {F:{acqua:[], main:[]}, errs:[]} : parseFin($("#tb-y").value, nb);
+  if(!nf && pf.errs.length && (nb!==S.tab.bat.length || (S.tab.nofin && !$("#tb-y").value.trim()))){ pf = {F:finDefault(nb), errs:[]}; note = " Le finali sono state rigenerate con l'ordine proposto: controllale col sorteggio."; }
   errs.push(...pf.errs);
   if(errs.length){ $("#tb-m").textContent = errs.slice(0,4).join(" · "); return; }
+  if(nf){   /* risultati già segnati nelle finali: si perdono, quindi serve un secondo Applica */
+    const nr = Object.keys(S.tab.res).filter(isFinNode).length, nm = S.matches.filter(m=>isFinNode(m.tid)).length;
+    if((nr || nm) && !tbNfArm){ tbNfArm = true;
+      $("#tb-m").textContent = `Le finali hanno già ${nr + nm} ${nr + nm===1 ? "risultato o incontro seguito" : "risultati o incontri seguiti"}: togliendo le finali si perdono. Premi di nuovo Applica per confermare.`; return; } }
   snapshot();
   Object.assign(S, {gioco:g, formule:forms}); S.tab.bat = pb.out; S.tab.fin = pf.F;
+  if(nf){ S.tab.nofin = true; Object.keys(S.tab.res).filter(isFinNode).forEach(k=>delete S.tab.res[k]);
+    const act = (S.inCorso||[]).map(i=>S.matches[i] && S.matches[i].id);
+    S.matches = S.matches.filter(m=>!isFinNode(m.tid)); S.inCorso = S.matches.map((x,i)=>act.includes(x.id) ? i : -1).filter(i=>i>=0); }
+  else delete S.tab.nofin;
   S.matches.forEach(m=>{ if(m.fr && !forms.some(f=>f.nome.toLowerCase()===m.fr.toLowerCase())) m.fr = ""; });
-  S = normalize(S); $("#tbm").hidden = true; commit(); setFlash("Batterie e finali aggiornate: premi PUBBLICA." + note);
+  S = normalize(S); $("#tbm").hidden = true; commit(); setFlash((nf ? "Batterie aggiornate (senza finali)" : "Batterie e finali aggiornate") + ": premi PUBBLICA." + note);
 }
 $("#tbm").addEventListener("click", e=>{
   if(e.target.id==="tbm"){ $("#tbm").hidden = true; return; }
@@ -414,7 +430,7 @@ app.addEventListener("submit", async e=>{
       if(rd.errs.length){ $("#ng-msg").textContent = "Partita: " + rd.errs.join(" · "); return; }
       $("#ng-msg").textContent = "";
       Object.assign(o, {titolo:$("#ng-t").value.trim(), fase:$("#ng-fa").value.trim(), gioco:$("#ng-gi").value, formule:[rd.f]});
-      if(FORMULE[o.formula].tab) o.nbat = Math.max(1, Math.min(32, Math.round(+$("#ng-nb").value) || 4)); }
+      if(FORMULE[o.formula].tab){ o.nbat = Math.max(1, Math.min(32, Math.round(+$("#ng-nb").value) || 4)); o.nofin = !!($("#ng-nf") && $("#ng-nf").checked); } }
     const sg = !!FORMULE[o.formula].singole, val = x => ($(x) && !$(x).disabled ? $(x).value.trim() : "");
     const H = [val("#ng-h1"), val("#ng-h2")].slice(0, o.gioco==="Coppia" ? 2 : 1), A = [val("#ng-a1"), val("#ng-a2")].slice(0, o.gioco==="Coppia" ? 2 : 1);
     const id = sg ? ["partita", o.data, slug(o.titolo).slice(0, 20).replace(/-$/, ""), slug(H[0] && A[0] ? H[0] + " " + A[0] : o.fase).slice(0, 24).replace(/-$/, ""), Date.now().toString(36).slice(-4)].filter(Boolean).join("-")   /* max ~75 caratteri */

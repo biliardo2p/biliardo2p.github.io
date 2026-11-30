@@ -205,9 +205,9 @@ footer{grid-column:1/-1;color:var(--dim);font-size:14px;text-align:center;paddin
 <td>1. Singolo · Filotto 60 a 600<br>2. Singolo · 5 Birilli a 120<br>3. Singolo · Goriziana a 500<br>4. Coppia · specialità all'acchito (5 Birilli a 130, Goriziana a 500, Filotto 60 a 800)<br>5. Staffetta (5 frazioni) · 5 Birilli a 250, cambio ogni 50</td></tr>
 </table></div>
 <h3>Tornei</h3>
-<p>Per i due tipi di torneo si indicano nome del torneo, fase o giornata (facoltativa), gioco (singoli o coppie) e la <b>partita</b>: set secco, 2 su 3 o 3 su 5; per ogni set specialità e punti. L'ultimo set può essere <b>a scelta all'acchito</b>. Per il torneo con batterie e finali si indica anche il numero di batterie. Vedi <a href="#tornei">Tornei</a>.</p>
+<p>Per i due tipi di torneo si indicano nome del torneo, fase o giornata (facoltativa), gioco (singoli o coppie) e la <b>partita</b>: set secco, 2 su 3 o 3 su 5; per ogni set specialità e punti. L'ultimo set può essere <b>a scelta all'acchito</b>. Per il torneo con batterie e finali si indica anche il numero di batterie e, se non ci sono finali, la spunta <b>Senza finali</b>. Vedi <a href="#tornei">Tornei</a>.</p>
 <h3>Duplica</h3>
-<p><span class="btn">⧉ Duplica</span> riempie il modulo con i dati di una gara esistente: competizione, <b>giornata successiva</b> (Prima → Seconda, 1ª → 2ª, Giornata 3 → Giornata 4), ora di inizio, campo, luogo, avversario e città; la data di fine mantiene la stessa durata della gara di partenza; per i tornei nome, gioco, formula e numero di batterie. La data diventa quella di oggi. Punteggi e nomi dei giocatori non vengono copiati. Controlla i campi, in particolare data e campo, e premi <span class="btn g">Crea gara</span>.</p>
+<p><span class="btn">⧉ Duplica</span> riempie il modulo con i dati di una gara esistente: competizione, <b>giornata successiva</b> (Prima → Seconda, 1ª → 2ª, Giornata 3 → Giornata 4), ora di inizio, campo, luogo, avversario e città; la data di fine mantiene la stessa durata della gara di partenza; per i tornei nome, gioco, formula, numero di batterie e spunta “Senza finali”. La data diventa quella di oggi. Punteggi e nomi dei giocatori non vengono copiati. Controlla i campi, in particolare data e campo, e premi <span class="btn g">Crea gara</span>.</p>
 <h3>Partite singole</h3>
 <p>Per seguire solo uno o pochi incontri di un torneo, anche organizzato da altri, senza compilare il tabellone: scegli <b>Partite singole</b>. Si indicano evento (es. “Gran Premio di Modena”), fase facoltativa, singoli o coppie, la partita e, se vuoi, i nomi del primo incontro: con <span class="btn g">Crea gara</span> sei subito in diretta. Altri incontri si aggiungono dopo con <span class="btn">Incontri…</span>, come nei tornei a incontri liberi. Sito, overlay, numero del biliardo e andamento funzionano come per le altre gare.</p>
 <p>Le partite singole nascono con visibilità <b>Solo con il link</b>. A fine diretta, <span class="btn">Termina gara</span> ricorda che la gara resta raggiungibile con il suo link; se non serve conservarla, <span class="btn">🗑 Elimina gara</span> (nella barra di regia, sotto <span class="btn">⋯</span> su telefono) la cancella con doppia conferma. Eliminandola il link smette di funzionare.</p>
@@ -322,6 +322,13 @@ assente
   <li>Coppie: <code>Galli / Tamburini</code>.</li>
 </ul>
 <p>Le <b>finali</b> si scrivono con riferimenti: <code>B3</code> = vincitore della 3ª batteria, <code>A1</code> = vincitore della 1ª partita dell'acqua. Sotto <code># Partite dell'acqua</code> (se servono) e <code># Tabellone finale</code> va un incontro per riga, nell'ordine del sorteggio; i turni successivi si formano da soli. <span class="btn">Rigenera l'ordine proposto</span> ricalcola uno schema standard in base al numero di batterie (per esempio con 12 batterie: 4 partite dell'acqua e 4 vincitori di batteria già nei quarti).</p>
+<h3>Gironi senza finali</h3>
+<p>Per le gare in cui i premi vanno ai vincitori dei gironi e non c'è una fase finale (gare sociali, prove istituzionali), spunta <b>Senza finali: premi ai vincitori delle batterie (gironi)</b>, in Nuova gara oppure nella finestra <span class="btn">Batterie e finali…</span>. La parte delle finali sparisce. Con la spunta in Nuova gara le batterie si chiamano Girone A, Girone B…; il nome si cambia nella riga <code>#</code>, come sempre.</p>
+<ul>
+  <li>Nella pagina pubblica il riquadro 🏆 elenca i vincitori di ogni girone man mano che si conoscono (gli altri “in corso”); nell'elenco delle gare compaiono i nomi dei vincitori quando tutti i gironi sono conclusi.</li>
+  <li>Le gare già create con batterie e finali si possono cambiare in qualsiasi momento: iscritti e risultati delle batterie restano. Se nelle finali c'erano già risultati o incontri seguiti, l'app avvisa che si perdono e chiede di premere di nuovo <span class="btn g">Applica</span>.</li>
+  <li>Togliendo la spunta le finali tornano con l'ordine proposto, da controllare col sorteggio.</li>
+</ul>
 <figure class="sh"><img src="img/manuale/batterie.webp" alt="Finestra “Batterie e finali”: formule delle partite e iscritti delle batterie" loading="lazy" width="1100" height="760"><figcaption>Finestra “Batterie e finali”: formule delle partite e iscritti delle batterie</figcaption></figure>
 <h3>Segnare i risultati</h3>
 <p>Tocca un incontro nel tabellone. Nella finestra puoi:</p>
@@ -595,6 +602,10 @@ assente
 
 <section id="novita" class="chg">
 <h2><span class="n">15</span>Novità</h2>
+<h3>30 novembre 2026</h3>
+<ul>
+  <li>Torneo con batterie: nuova spunta <b>Senza finali</b> per le gare con premi ai vincitori dei gironi; il riquadro 🏆 mostra un vincitore per girone. Vale anche per le gare già create. Vedi <a href="#tabellone">Gironi senza finali</a>.</li>
+</ul>
 <h3>29 novembre 2026</h3>
 <ul>
   <li>Elenco delle gare più compatto: <b>una gara per riga</b>, dalla più recente, divise per mese, con lo stato sempre visibile a destra e le gare LIVE evidenziate in rosso. Vale per la pagina pubblica e per la regia (⧉ e 🗑 a fine riga).</li>

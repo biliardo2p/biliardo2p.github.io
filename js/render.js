@@ -37,7 +37,8 @@ function regiaHomeHTML(idx){
           <span>contro</span>
           <div><input id="ng-a1" disabled placeholder="Avversario" list="pl-dl" autocomplete="off"><input id="ng-a2" class="cp" disabled hidden placeholder="Compagno" list="pl-dl" autocomplete="off"></div></div>
           <p class="hint">Facoltativo: altri incontri si aggiungono dopo con “Incontri…”.</p></div>
-        <div class="fs" data-fs="tb" hidden><label for="ng-nb">Numero di batterie</label><input id="ng-nb" type="number" inputmode="numeric" min="1" max="32" value="4" disabled></div>
+        <div class="fs" data-fs="tb" hidden><label for="ng-nb">Numero di batterie</label><input id="ng-nb" type="number" inputmode="numeric" min="1" max="32" value="4" disabled>
+          <label class="tbnf" style="grid-column:1/-1"><input id="ng-nf" type="checkbox" disabled> Senza finali: premi ai vincitori delle batterie (gironi)</label></div>
         <p class="hint">Vale per tutti gli incontri; per la finale o altri incontri si possono aggiungere altre formule nella finestra degli incontri.</p></div>
       <label for="ng-l">Luogo</label><input id="ng-l" placeholder="es. Modena">
       <div class="fs" data-fs="sq"><label for="ng-o">Squadra avversaria</label><input id="ng-o" required placeholder="es. Tempio B" list="sq-dl" autocomplete="off">
@@ -80,6 +81,7 @@ async function dupGara(id){
     $("#ng-l").value = parts.length>1 ? parts.at(-1) : (parts[0] || "");
     const fb = f.querySelector(".fb"); if(fb && src.formule && src.formule[0]) fb.outerHTML = fbHTML(src.formule[0], 0, false);
     if($("#ng-nb") && src.tab) $("#ng-nb").value = src.tab.bat.length;
+    if($("#ng-nf") && src.tab) $("#ng-nf").checked = !!src.tab.nofin;
   } else {
     $("#ng-g").value = nextGiornata(parts[0] || ""); $("#ng-l").value = parts.slice(1).join(" · ");
     $("#ng-o").value = src.away.name || ""; $("#ng-c").value = src.away.city || ""; $("#ng-cp").value = src.trasferta ? "trasferta" : "casa";
