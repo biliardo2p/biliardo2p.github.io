@@ -452,7 +452,7 @@ assente
   <li><b>Diretta</b>: anteprima, avvio e chiusura della diretta, titolo, pubblico, qualità. Quando il telefono è in diretta la scheda ha un pallino rosso.</li>
   <li><b>🔗 Link</b>: gli indirizzi da incollare in OBS o in PRISM, con il pulsante Copia.</li>
 </ul>
-<p>I tasti funzionano da qualsiasi scheda. L'anteprima del telefono viene chiesta solo mentre è aperta la scheda Telefono o Diretta.</p>
+<p>I tasti funzionano da qualsiasi scheda. L'anteprima del telefono viene chiesta solo mentre è aperta la scheda Telefono o Diretta, e si può spegnere con il pulsante <b>👁 Anteprima ON / 🚫 Anteprima OFF</b> accanto allo stato del telefono.</p>
 <table>
 <tr><th>Comando</th><th>Tasto</th><th>Effetto</th></tr>
 <tr><td>In onda: Tabellone / Fascia incontro / Nascosto</td><td><kbd>V</kbd> · <kbd>N</kbd></td><td>V passa da tabellone a fascia; N nasconde e rimostra l'overlay.</td></tr>
@@ -497,6 +497,7 @@ assente
 <ul>
   <li><b>Anteprima e stato</b>: con il pannello aperto il telefono manda una piccola foto ogni 2 secondi (con overlay e bolla, anche quando in diretta va il nero) e il suo stato: in diretta o no, Mbit/s, qualità, batteria. I pulsanti mostrano allora lo stato vero del telefono. Serve un utente di Firebase per il telefono (una volta sola: console di Firebase → Authentication → Users → Aggiungi utente, con un'email anche inventata, es. <code>telefono@biliardo2p.it</code>, e una password), da scrivere nell'app in ⚙ → Regia. Senza, i comandi funzionano lo stesso e il pannello mostra gli ultimi comandi inviati.</li>
   <li>L'anteprima parte solo mentre il pannello 📺 Onda è aperto sulla scheda Telefono o Diretta (circa 20–30 KB ogni 2 secondi) e si ferma da sola una quarantina di secondi dopo la chiusura.</li>
+  <li><b>Anteprima ON/OFF</b>: il pulsante accanto alla riga di stato (schede Telefono e Diretta) spegne l'anteprima. Il telefono smette di scattare e mandare la foto entro una quarantina di secondi: circa 100 kbit/s in meno in salita sulla rete del telefono, proprio quella che porta la diretta, e un po' di lavoro e batteria in meno; la regia scarica solo lo stato. Stato, pallino rosso e comandi funzionano come prima. La scelta resta nel browser finché non si riaccende. Utile con una rete debole o quando la regia è su un telefono con i dati mobili.</li>
   <li><b>Diretta dalla regia</b>: nella scheda “Diretta” si sceglie dove trasmettere (Facebook automatica oppure il server impostato sul telefono, es. YouTube), si controlla il <b>titolo</b> (proposto dalla gara aperta, modificabile) e il pubblico (<b>Solo io</b> per le prove, <b>Pubblica</b>), poi <b>● Avvia diretta</b>. Per fermare: <b>■ Ferma diretta</b> e conferma con un secondo clic entro 4 secondi; con Facebook la diretta viene chiusa anche lì e resta come video. Basta che il telefono sia acceso con l'app aperta e il token di Facebook in ⚙. Avvia diretta imposta da solo le <b>gare di prova</b> dell'overlay (attive se la gara aperta è di prova); il pulsante “Overlay: gare di prova / pubbliche” le cambia a mano. Se qualcosa non va (token mancante o scaduto, server non impostato) il messaggio compare nel riquadro. Resta da fare a mano la condivisione nel gruppo, dal post.</li>
   <li><b>Esposizione</b>: se la luminosità cambia da sola (qualcuno passa davanti, luci che variano), “🔓 Esposiz. auto” diventa “🔒 Esposiz. bloccata” e la tiene com'è in quel momento; il cursore accanto rende l'immagine più scura o più chiara (da −2 a +2 EV). Le stesse cose sul telefono: lucchetto e cursore in basso, pressione lunga sul lucchetto = correzione a 0. Il telefono usa sempre l'anti-sfarfallio a 50 Hz per le luci al neon e LED.</li>
   <li><b>Qualità</b> (540p, 720p, 1080p) anche dalla regia, nella scheda Diretta: il telefono si riavvia in 2–3 secondi con la nuova risoluzione. Solo fuori diretta: in diretta i pulsanti sono spenti.</li>
@@ -602,6 +603,10 @@ assente
 
 <section id="novita" class="chg">
 <h2><span class="n">15</span>Novità</h2>
+<h3>1 dicembre 2026</h3>
+<ul>
+  <li>Pannello 📺 Onda, schede Telefono e Diretta: pulsante <b>Anteprima ON/OFF</b>. Spenta, il telefono non manda più la foto: meno banda e meno lavoro per telefono e regia, mentre stato e comandi restano.</li>
+</ul>
 <h3>30 novembre 2026</h3>
 <ul>
   <li>Torneo con batterie: nuova spunta <b>Senza finali</b> per le gare con premi ai vincitori dei gironi; il riquadro 🏆 mostra un vincitore per girone. Vale anche per le gare già create. Vedi <a href="#tabellone">Gironi senza finali</a>.</li>

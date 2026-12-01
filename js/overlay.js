@@ -341,7 +341,14 @@ function ondaPaint(){
 /* schede del pannello Onda (dal 23/11/2026): Overlay, Telefono, Diretta, Link; l'ultima scelta resta nel browser */
 let ondaTab = (()=>{ try{ return localStorage.getItem("onda2p.tab") || "ovl"; }catch(e){ return "ovl"; } })();
 const ondaTabOk = () => ["ovl","tel","dir","lnk"].includes(ondaTab) ? ondaTab : "ovl";
-const ondaFoto = () => ["tel","dir"].includes(ondaTabOk());   /* l'anteprima del telefono serve solo in queste due schede */
+/* anteprima accendibile/spegnibile (dal 01/12/2026, "onda2p.anteprima"): spenta, la regia non scrive camera/guarda,
+   il telefono smette di mandare la foto (entro 40 s) e si legge solo telefono/stato */
+let telAnt = (()=>{ try{ return localStorage.getItem("onda2p.anteprima")!=="0"; }catch(e){ return true; } })();
+const ondaFoto = () => telAnt && ["tel","dir"].includes(ondaTabOk());   /* l'anteprima del telefono serve solo in queste due schede */
+function telSetAnt(on){ telAnt = on; try{ localStorage.setItem("onda2p.anteprima", on ? "1" : "0"); }catch(e){}
+  if(!on && TEL) TEL = {stato: TEL.stato};
+  telFirma = ""; ondaPaint(); setFlash(on ? "Anteprima del telefono accesa" : "Anteprima spenta: il telefono smette di mandare la foto");
+  if(ondaFoto()){ telGuarda = 0; telTick(); } }
 function ondaSetTab(t){ ondaTab = t; try{ localStorage.setItem("onda2p.tab", t); }catch(e){} ondaPaint();
   if(ondaFoto()){ telGuarda = 0; telTick(); } }
 /* bilia bianca dell'incontro in primo piano nella fascia (a sinistra) */
@@ -411,7 +418,8 @@ function camClick(v){ const c = camV();
   else if(v==="prova") camSet("prova", !camProva());
   else if(v==="pub0" || v==="pub1"){ camLiveInit(); camLive.pub = v==="pub1"; ondaPaint(); }
   else if(v==="avvia") camAvvia();
-  else if(v==="ferma") camFerma(); }
+  else if(v==="ferma") camFerma();
+  else if(v==="ant") telSetAnt(!telAnt); }
 /* cursori: mentre si trascina, un comando ogni 300 ms (il valore finale lo manda "change") */
 const camFmt = (k, v) => k==="rot" ? (v>0 ? "+" : "") + (+v).toFixed(1).replace(".", ",") + "°"
   : k==="ev" ? (+v===0 ? "0 EV" : (v>0 ? "+" : "") + (+v).toFixed(1).replace(".", ",") + " EV") : v + "%";
@@ -426,7 +434,9 @@ async function telTick(){
   const now = Date.now();
   if(ondaFoto() && now - telGuarda > 15000){ telGuarda = now; try{ await dbWrite({"camera/guarda": now}); }catch(e){} }
   let j = null;
-  try{ const r = await fetch(FIREBASE.databaseURL + "/telefono.json?auth=" + encodeURIComponent(await idToken())); if(r.ok) j = await r.json(); }catch(e){ return; }
+  const foto = ondaFoto();   /* senza anteprima solo lo stato (pochi byte), non la foto rimasta nel database */
+  try{ const r = await fetch(FIREBASE.databaseURL + (foto ? "/telefono.json" : "/telefono/stato.json") + "?auth=" + encodeURIComponent(await idToken())); if(r.ok) j = await r.json(); }catch(e){ return; }
+  if(!foto) j = j ? {stato: j} : null;
   TEL = j; const t = j && j.stato && +j.stato.t || 0; if(t && t!==telT){ telT = t; telVisto = Date.now(); }
   const img = document.getElementById("camfoto"); if(img && j && j.foto && img.getAttribute("src")!==j.foto) img.setAttribute("src", j.foto);
   const st = document.getElementById("camst"); if(st) st.innerHTML = telStatoHTML();
@@ -485,9 +495,12 @@ function camQualHTML(){
       ${live ? `<small>La qualità si cambia fuori diretta: l'app si riavvia (2–3 s).</small>` : ""}`;
 }
 /* anteprima e stato del telefono (schede Telefono e Diretta) */
-function telPrevHTML(){ const foto = TEL && TEL.foto;
+function telPrevHTML(){ const foto = telAnt && TEL && TEL.foto;
+  const ant = `<button data-o="cam:ant" class="ant${telAnt ? "" : " spenta"}" title="Spenta, il telefono non manda più la foto: meno lavoro e meno banda per telefono e regia">${telAnt ? "👁 Anteprima ON" : "🚫 Anteprima OFF"}</button>`;
+  if(!telAnt) return `<div class="foto off"><img id="camfoto" alt="" hidden><p>Anteprima spenta: il telefono non manda la foto (risparmia banda e batteria). Stato e comandi funzionano lo stesso.</p></div>
+      <div class="two st"><small id="camst">${telStatoHTML()}</small>${ant}</div>`;
   return `<div class="foto">${foto ? `<img id="camfoto" src="${foto}" alt="Anteprima del telefono">` : `<img id="camfoto" alt="" hidden><p>Anteprima: compare qui quando il telefono ha l'account in ⚙ → Regia (circa una foto ogni 2 secondi, con l'overlay).</p>`}</div>
-      <small id="camst">${telStatoHTML()}</small>`; }
+      <div class="two st"><small id="camst">${telStatoHTML()}</small>${ant}</div>`; }
 function camHTML(){ const c = camV(), sw = (k, on, t1, t0) => `<button data-o="cam:${k}" class="${on ? "on" : ""}">${on ? t1 : t0}</button>`;
   const rot = +c.rot || 0;
   return `<div class="og cam">${telPrevHTML()}
