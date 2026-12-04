@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tabellone Live · Biliardo Seconda Passione</title>
+<meta name="robots" content="noindex">
+<!-- Pagina di riserva di GitHub Pages per gli indirizzi che non esistono.
+     /g/<codice>/ (anteprima non ancora creata o cancellata) → tabellone della gara ?gara=<codice>; tutto il resto → elenco delle gare. -->
+<script>
+(function(){
+  var m = location.pathname.match(/^\/g\/([a-z0-9][a-z0-9-]*)\/?/i);
+  location.replace("/" + (m ? "?gara=" + m[1].toLowerCase() : location.search) + location.hash);
+})();
+</script>
+<style>body{background:#070d18;color:#e8eef7;font:18px system-ui,sans-serif;text-align:center;padding:40px 16px}a{color:#f2c14e}</style>
+</head>
+<body>
+<p><a href="/">Vai al Tabellone Live</a></p>
+</body>
+</html>

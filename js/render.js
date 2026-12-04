@@ -170,7 +170,7 @@ let barOpen = false;
 function renderBar(){
   const b = $("#rbar");
   if(!editor || mode!=="board"){ b.innerHTML = ""; return; }
-  const d = dirty(), pub = pageURL("?gara="+GARA);
+  const d = dirty(), pub = PUBLIC_URL ? PUBLIC_URL + "g/" + GARA + "/" : pageURL("?gara="+GARA);   /* /g/<codice>/ = paginetta con l'anteprima per WhatsApp (azione "Anteprime dei link"; se manca, 404.html porta a ?gara=) */
   b.className = (d ? "dirty" : "") + (barOpen ? " open" : "");
   b.innerHTML = `<span class="tag">REGIA</span>
     <span class="st">${flash ? esc(flash) : d ? "● Modifiche NON ancora pubblicate" : "✓ Il pubblico vede tutto aggiornato"}</span>

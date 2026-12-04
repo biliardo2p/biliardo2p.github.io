@@ -1,0 +1,44 @@
+# Anteprime dei link: ogni 15 minuti rigenera g/<codice>/index.html dall'indice delle gare in Firebase
+# e salva solo se qualcosa è cambiato. Si può lanciare anche a mano: Actions → "Anteprime dei link" → Run workflow.
+# Per spegnerla: Actions → "Anteprime dei link" → ⋯ → Disable workflow (i link /g/ continuano a funzionare grazie a 404.html).
+name: Anteprime dei link
+
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/scripts/anteprime.mjs", ".github/workflows/anteprime.yml"]
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: anteprime
+  cancel-in-progress: false
+
+jobs:
+  anteprime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Genera le paginette
+        run: node .github/scripts/anteprime.mjs .
+
+      - name: Salva e pubblica
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A g
+          if git diff --cached --quiet; then echo "Nessun cambiamento"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Aggiorna le anteprime dei link"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          # i push fatti dall'azione potrebbero non far ripartire GitHub Pages: lo si chiede esplicitamente
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || echo "Richiesta di pubblicazione non riuscita (Pages ripartirà comunque al prossimo push)"
